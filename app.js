@@ -2,7 +2,7 @@
    11-F SINF • YANGI YIL BOLALIK SIRI TESTI (1 YOKI 2 RASM QO'LLAB-QUVVATLANADI)
    ========================================================================= */
 
-const ADMIN_PIN = "11F2027"; // O'zingizning maxfiy PIN-kodingizga o'zgartiring
+const ADMIN_PIN = "bosit"; // O'zingizning maxfiy PIN-kodingizga o'zgartiring
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyBuCikQbIZ4oO9RTk3gB2eLHCpxPELT9rQ",
@@ -33,12 +33,13 @@ const USE_FIREBASE = Boolean(
 /* ========================== YORDAMCHI FUNKSIYALAR ========================== */
 
 function escapeHtml(str = "") {
+  const amp = String.fromCharCode(38);
   return String(str).replace(/[&<>"']/g, (m) => ({
-    "&": "&",
-    "<": "<",
-    ">": ">",
-    '"': """,
-    "'": "'"
+    "&": amp + "amp;",
+    "<": amp + "lt;",
+    ">": amp + "gt;",
+    '"': amp + "quot;",
+    "'": amp + "#39;"
   }[m]));
 }
 
