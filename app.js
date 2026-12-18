@@ -34,13 +34,14 @@ const USE_FIREBASE = Boolean(
 
 function escapeHtml(str = "") {
   return String(str).replace(/[&<>"']/g, (m) => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+    "&": "&",
+    "<": "<",
+    ">": ">",
+    '"': """,
+    "'": "'"
   }[m]));
 }
+
 function normalizeKey(name) {
   return name.trim().toLowerCase().replace(/[.#$\[\]\/]/g, "_").replace(/\s+/g, "_");
 }
@@ -329,7 +330,7 @@ function createLocalBackend() {
 async function createFirebaseBackend() {
   const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
   const {
-    getDatabase, ref, set, update, remove, onValue, runTransaction, onDisconnect, increment
+    getDatabase, ref, get, set, update, remove, onValue, runTransaction, onDisconnect, increment
   } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
 
   const app = initializeApp(FIREBASE_CONFIG);
@@ -409,6 +410,7 @@ async function createFirebaseBackend() {
               timestamp: Date.now()
             };
           }
+          brokeRecord = false;
           return prevRec;
         });
       }
@@ -419,8 +421,17 @@ async function createFirebaseBackend() {
       await remove(ref(db, `quiz11f/leaderboard/${key}`));
     },
     async resetLeaderboard() {
-      await remove(ref(db, "quiz11f/leaderboard"));
-      await remove(ref(db, "quiz11f/record"));
+      const updates = {
+        "quiz11f/leaderboard": null,
+        "quiz11f/record": null
+      };
+      const snap = await get(ref(db, "quiz11f/questions"));
+      if (snap.exists()) {
+        Object.keys(snap.val()).forEach((qId) => {
+          updates[`quiz11f/questions/${qId}/stats`] = { attempts: 0, correct: 0 };
+        });
+      }
+      await update(ref(db), updates);
     },
     async wipeAll() {
       await remove(ref(db, "quiz11f"));
@@ -484,7 +495,7 @@ function renderPartyAwards(container, questionsList) {
     <div class="award-card">
       <img src="${hardest.thumb}" alt="Niqob ustasi" />
       <div>
-        <div class="eyebrow" style="margin:0;">🎭 NIQOB USTASI</div>
+        <div class="eyebrow">🎭 NIQOB USTASI</div>
         <strong>${escapeHtml(hardest.answerName)}</strong>
         <p class="muted small">Sinfdoshlarning atigi ${hardest.rate}% qismi uni tanidi!</p>
       </div>
@@ -492,7 +503,7 @@ function renderPartyAwards(container, questionsList) {
     <div class="award-card">
       <img src="${easiest.thumb}" alt="Umuman o'zgarmagan" />
       <div>
-        <div class="eyebrow" style="margin:0;">⏳ UMUMAN O'ZGARMAGAN</div>
+        <div class="eyebrow">⏳ UMUMAN O'ZGARMAGAN</div>
         <strong>${escapeHtml(easiest.answerName)}</strong>
         <p class="muted small">${easiest.rate}% sinfdosh uni darrov tanidi!</p>
       </div>
@@ -710,7 +721,7 @@ function initPlayerPage(backend) {
       tile.innerHTML = `
         <img src="${src}" alt="Sirli bolalik rasmi ${idx + 1}" />
         ${imgs.length > 1 ? `<span class="photo-badge">${idx + 1}-rasm</span>` : ""}
-        <button type="button" class="zoom-fab" title="Rasmni yaqinlashtirish">🔍 ${imgs.length > 1 ? "Kattalashtirish" : "Kattalashtirish"}</button>
+        <button type="button" class="zoom-fab" title="Rasmni yaqinlashtirish">🔍 Kattalashtirish</button>
       `;
       tile.addEventListener("click", () => openZoom(imgs, idx));
       els.photoGallery.appendChild(tile);
@@ -918,7 +929,9 @@ function initAdminPage(backend) {
   els.pinSubmitBtn.addEventListener("click", unlock);
   els.pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") unlock(); });
 
-  els.backendStatusBadge.textContent = USE_FIREBASE ? "🟢 Firebase Jonli" : "🟡 Lokal sinov rejimi";
+  els.backendStatusBadge.innerHTML = USE_FIREBASE
+    ? `<span class="dot"></span> Firebase Jonli`
+    : `<span class="dot dot-warn"></span> Lokal sinov rejimi`;
 
   document.querySelectorAll(".tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -1112,7 +1125,7 @@ function initAdminPage(backend) {
   });
 
   els.resetLeaderboardBtn.addEventListener("click", async () => {
-    if (confirm("Barcha ballar va joriy rekord tozalansinmi? Rasmlar o'chmaydi.")) {
+    if (confirm("Barcha ballar, joriy rekord va rasmlar statistikasi tozalansinmi? Rasmlar o'chmaydi.")) {
       await backend.resetLeaderboard();
     }
   });
