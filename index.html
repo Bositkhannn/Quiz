@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>11-F sinf • Yangi Yil — Bolalik siri</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="player">
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="fairy-lights" aria-hidden="true">
+    <span></span><span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+
+  <!-- Jonli rekord yangilanganda chiqadigan bildirishnoma -->
+  <div id="recordBanner" class="record-banner hidden" role="status" aria-live="polite">
+    <span class="trophy-pulse">🏆</span>
+    <span id="recordBannerText">YANGI REKORD!</span>
+  </div>
+
+  <!-- Yuqori panel -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">11-F</span>
+      <span class="brand-title">Yangi Yil 2027</span>
+    </div>
+    <div class="topbar-pills">
+      <div class="pill pill-live" title="Hozir saytdagi sinfdoshlar">
+        <span class="dot"></span>
+        <span id="onlineCount">1</span> onlayn
+      </div>
+      <div class="pill pill-gold" title="Hozirgi 1-o'rin rekordi">
+        👑 <span id="recordPillText">Hozircha rekord yo'q</span>
+      </div>
+      <button id="soundToggleBtn" class="icon-btn" title="Ovozni yoqish / o'chirish">🔊</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Qulflangan oyna -->
+    <section id="lockedScreen" class="card center-card hidden">
+      <div class="big-emoji">🎁</div>
+      <h1>Test tez orada boshlanadi!</h1>
+      <p class="muted">Boshlovchi 11-F sinf uchun so'nggi rasmlarni tayyorlamoqda. Biroz kuting — sahifa avtomatik ochiladi.</p>
+    </section>
+
+    <!-- Boshlash oynasi -->
+    <section id="startScreen" class="screen">
+      <div class="card hero-card">
+        <div class="eyebrow">❄️ 11-F SINF • YANGI YIL MAXSUS O'YINI</div>
+        <h1>Rasmdagi kim?</h1>
+        <p class="subtitle">
+          Yuz tuzilishi, ko'zlar va kichik detallarga diqqat bilan qarang. Har bir sinfdoshda variantlar tartibi har xil chiqadi — ko'chirish befoyda!
+        </p>
+
+        <div class="start-form">
+          <input
+            id="playerNameInput"
+            type="text"
+            maxlength="24"
+            placeholder="Ismingizni kiriting..."
+            autocomplete="off"
+          />
+          <button id="startQuizBtn" class="btn btn-gold">Testni boshlash →</button>
+        </div>
+        <div class="meta-row">
+          <span id="quizCountBadge" class="chip">Savollar yuklanmoqda...</span>
+          <span class="chip">🔀 Har kimda har xil tartib</span>
+          <span class="chip">🛡️ Eng yuqori ball saqlanadi</span>
+        </div>
+        <p id="startError" class="error-text hidden"></p>
+      </div>
+
+      <!-- Jonli reyting jadvali -->
+      <div class="card">
+        <div class="card-header">
+          <h2>🏆 Jonli reyting jadvali</h2>
+          <span class="muted small">Eng yaxshi natija saqlanib qoladi</span>
+        </div>
+        <div class="table-wrap">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Sinfdosh</th>
+                <th>Eng yaxshi</th>
+                <th>Vaqt</th>
+                <th>Urinish</th>
+              </tr>
+            </thead>
+            <tbody id="startLeaderboardBody">
+              <tr><td colspan="5" class="muted center">Hozircha natijalar yo'q. Birinchi bo'ling!</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Test oynasi -->
+    <section id="quizScreen" class="screen hidden">
+      <div class="quiz-hud">
+        <span id="qCounter" class="chip">1 / 20</span>
+        <span id="qScoreLive" class="chip chip-gold">Ball: 0</span>
+        <span id="timerText" class="chip">20 s</span>
+      </div>
+      <div class="timer-track">
+        <div id="timerFill" class="timer-fill"></div>
+      </div>
+
+      <div class="card photo-card">
+        <!-- 1 yoki 2 ta bolalik rasmi dinamik chiziladi -->
+        <div id="photoGallery" class="photo-gallery"></div>
+
+        <div class="hint-row">
+          <button id="hintBtn" class="btn-link hidden">💡 Yordamni ko'rish</button>
+          <p id="hintBox" class="hint-box hidden"></p>
+        </div>
+
+        <div id="optionsGrid" class="options-grid"></div>
+        <div id="feedbackBar" class="feedback-bar hidden"></div>
+      </div>
+    </section>
+
+    <!-- Natijalar oynasi -->
+    <section id="resultScreen" class="screen hidden">
+      <div class="card center-card">
+        <div id="resultEmoji" class="big-emoji">🎉</div>
+        <h1 id="resultTitle">Barakalla!</h1>
+        <div id="resultScoreBig" class="score-big">0 / 0</div>
+        <p id="resultBestNote" class="best-note"></p>
+
+        <div class="stats-pills">
+          <div class="stat-box">
+            <span class="stat-label">Aniqlik</span>
+            <strong id="resultAccuracyText">0%</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">Vaqt</span>
+            <strong id="resultTimeText">0.0 s</strong>
+          </div>
+        </div>
+
+        <button id="playAgainBtn" class="btn btn-gold">Qayta urinish (Yangi tartibda) ↻</button>
+      </div>
+
+      <div id="awardsContainer" class="awards-grid"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>🏆 Jonli reyting jadvali</h2>
+          <span class="muted small">Real vaqtda yangilanadi</span>
+        </div>
+        <div class="table-wrap">
+          <table class="leaderboard-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Sinfdosh</th>
+                <th>Eng yaxshi</th>
+                <th>Vaqt</th>
+                <th>Urinish</th>
+              </tr>
+            </thead>
+            <tbody id="resultLeaderboardBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Kattalashtirish oynasi -->
+  <div id="zoomModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <button id="closeZoomBtn" class="close-modal" aria-label="Yopish">✕</button>
+      <img id="zoomModalImg" alt="Yaqinlashtirilgan bolalik rasmi" />
+      <div id="zoomSwitcher" class="zoom-switcher hidden">
+        <button id="zoomPrevBtn" class="btn btn-sm btn-outline">← 1-rasm</button>
+        <span id="zoomCounterText" class="chip">1 / 2</span>
+        <button id="zoomNextBtn" class="btn btn-sm btn-outline">2-rasm →</button>
+      </div>
+      <p class="muted small center">Yuz detallarini diqqat bilan ko'rib chiqing</p>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

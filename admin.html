@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin panel • 11-F sinf bolalik testi</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="admin">
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- PIN-kod himoyasi -->
+  <div id="pinOverlay" class="pin-overlay">
+    <div class="card center-card pin-card">
+      <div class="big-emoji">🔐</div>
+      <h1>Boshlovchi paneli • 11-F</h1>
+      <p class="muted">Rasmlar, variantlar va jonli sozlamalarni boshqarish uchun PIN-kodni kiriting.</p>
+      <input id="pinInput" type="password" placeholder="PIN-kod (standart: 11F2027)" />
+      <button id="pinSubmitBtn" class="btn btn-gold">Kirish</button>
+      <p id="pinError" class="error-text hidden">PIN-kod noto'g'ri.</p>
+    </div>
+  </div>
+
+  <!-- Admin boshqaruv paneli -->
+  <div id="adminApp" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge">ADMIN</span>
+        <span class="brand-title">11-F Admin paneli</span>
+      </div>
+      <div class="topbar-pills">
+        <span id="backendStatusBadge" class="pill">Tekshirilmoqda...</span>
+        <a href="index.html" target="_blank" class="btn btn-sm btn-outline">O'yinchi sahifasini ochish ↗</a>
+      </div>
+    </header>
+
+    <main class="container admin-container">
+      <!-- Qisqacha ko'rsatkichlar -->
+      <div class="stats-row">
+        <div class="card mini-stat">
+          <span class="stat-label">Tayyor savollar</span>
+          <strong id="adminQuestionCount">0</strong>
+        </div>
+        <div class="card mini-stat">
+          <span class="stat-label">Qatnashganlar</span>
+          <strong id="adminPlayerCount">0</strong>
+        </div>
+        <div class="card mini-stat">
+          <span class="stat-label">Hozir onlayn</span>
+          <strong id="adminOnlineCount">1</strong>
+        </div>
+      </div>
+
+      <!-- Bo'limlar -->
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="questions">📸 Rasmlar va variantlar</button>
+        <button class="tab-btn" data-tab="controls">🎛️ Jonli boshqaruv</button>
+        <button class="tab-btn" data-tab="leaderboard">🏆 Reyting va nominatsiyalar</button>
+      </nav>
+
+      <!-- 1-BO'LIM: Savollar boshqaruvi -->
+      <section id="tab-questions" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2 id="qFormTitle">Bolalik rasmini qo'shish</h2>
+            <div class="btn-group">
+              <button id="loadDemoBtn" class="btn btn-sm btn-outline">3 ta namuna yuklash</button>
+              <button id="exportJsonBtn" class="btn btn-sm btn-outline">JSON yuklab olish</button>
+              <label class="btn btn-sm btn-outline file-label">
+                JSON yuklash
+                <input id="importJsonInput" type="file" accept=".json" hidden />
+              </label>
+            </div>
+          </div>
+
+          <input id="editQId" type="hidden" />
+
+          <div class="admin-form-grid">
+            <!-- 1 yoki 2 ta rasm yuklash -->
+            <div class="admin-photos-col">
+              <div>
+                <label class="field-label">1-rasm (majburiy)</label>
+                <div id="photoDropZone1" class="drop-zone drop-zone-sm">
+                  <img id="photoPreview1" class="photo-preview hidden" alt="1-rasm ko'rinishi" />
+                  <div class="drop-placeholder">
+                    <span>📷 Asosiy rasmni tanlang</span>
+                    <small class="muted">Avtomatik siqiladi (~50KB)</small>
+                  </div>
+                  <input id="photoInput1" type="file" accept="image/*" hidden />
+                </div>
+                <p id="photoMeta1" class="muted small"></p>
+              </div>
+
+              <div>
+                <div class="drop-header-row">
+                  <label class="field-label" style="margin:0;">2-rasm (ixtiyoriy)</label>
+                  <button id="removePhoto2Btn" type="button" class="btn btn-sm btn-outline hidden">✕ Olib tashlash</button>
+                </div>
+                <div id="photoDropZone2" class="drop-zone drop-zone-sm">
+                  <img id="photoPreview2" class="photo-preview hidden" alt="2-rasm ko'rinishi" />
+                  <div class="drop-placeholder">
+                    <span>➕ Qo'shimcha 2-rasm qo'shish</span>
+                    <small class="muted">Bo'sh qoldirsangiz, bitta rasm chiqadi</small>
+                  </div>
+                  <input id="photoInput2" type="file" accept="image/*" hidden />
+                </div>
+                <p id="photoMeta2" class="muted small"></p>
+              </div>
+            </div>
+
+            <!-- Variantlar kiritish -->
+            <div class="options-editor">
+              <label class="field-label">4 ta variantni kiriting (to'g'ri javobni belgilang)</label>
+              <p class="muted small">Bu yerdagi tartib muhim emas — har bir sinfdoshda variantlar avtomatik aralashib chiqadi.</p>
+
+              <div class="option-input-row">
+                <input type="radio" name="correctRadio" value="0" checked />
+                <input id="opt0" type="text" placeholder="1-variant (masalan, Davlatbibi)" />
+              </div>
+              <div class="option-input-row">
+                <input type="radio" name="correctRadio" value="1" />
+                <input id="opt1" type="text" placeholder="2-variant (masalan, Komila)" />
+              </div>
+              <div class="option-input-row">
+                <input type="radio" name="correctRadio" value="2" />
+                <input id="opt2" type="text" placeholder="3-variant (masalan, Odina)" />
+              </div>
+              <div class="option-input-row">
+                <input type="radio" name="correctRadio" value="3" />
+                <input id="opt3" type="text" placeholder="4-variant (masalan, Zahro)" />
+              </div>
+
+              <label class="field-label" style="margin-top: 10px;">Qo'shimcha yordam (ixtiyoriy)</label>
+              <input id="hintInput" type="text" placeholder="Masalan: Qoshlariga yoki tabassumiga e'tibor bering..." />
+
+              <div class="form-actions">
+                <button id="saveQuestionBtn" class="btn btn-gold">Savolni saqlash</button>
+                <button id="cancelEditBtn" class="btn btn-outline hidden">Bekor qilish</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Saqlangan rasmli savollar</h2>
+          </div>
+          <div id="questionsList" class="questions-list"></div>
+        </div>
+      </section>
+
+      <!-- 2-BO'LIM: Jonli o'yin sozlamalari -->
+      <section id="tab-controls" class="tab-panel hidden">
+        <div class="card">
+          <h2>🎛️ Jonli o'yin qoidalari</h2>
+          <div class="settings-list">
+            <label class="toggle-row">
+              <div>
+                <strong>Test xonasini qulflash</strong>
+                <p class="muted small">Rasmlarni yuklab bo'lguningizcha "Tez orada boshlanadi" oynasini ko'rsatadi.</p>
+              </div>
+              <input id="toggleLocked" type="checkbox" />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>Variantlarni har kim uchun aralashtirish</strong>
+                <p class="muted small">To'g'ri javobni o'zgartirmagan holda 4 ta ism tartibini har bir sinfdosh uchun har xil qiladi.</p>
+              </div>
+              <input id="toggleShuffleOptions" type="checkbox" checked />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>Rasmlar ketma-ketligini aralashtirish</strong>
+                <p class="muted small">Yonma-yon o'tirgan sinfdoshlar bir vaqtda har xil rasmni ko'radi.</p>
+              </div>
+              <input id="toggleShuffleQuestions" type="checkbox" checked />
+            </label>
+
+            <label class="toggle-row">
+              <div>
+                <strong>Anti-Cheat rejimi (xato qilganda javobni yashirish)</strong>
+                <p class="muted small">Noto'g'ri javob tanlanganda aslida kimligini ko'rsatmaydi — qayta kirib yodlab olishning oldini oladi.</p>
+              </div>
+              <input id="toggleAntiCheat" type="checkbox" checked />
+            </label>
+
+            <div class="toggle-row">
+              <div>
+                <strong>Har bir savol uchun vaqt</strong>
+                <p class="muted small">Taymer tezligini tanlang yoki vaqtni cheklamasdan qo'ying.</p>
+              </div>
+              <select id="timerSelect">
+                <option value="15">15 soniya (Tezkor)</option>
+                <option value="20" selected>20 soniya (Muvozanatli)</option>
+                <option value="30">30 soniya (Detektiv)</option>
+                <option value="0">Cheklanmagan</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button id="saveSettingsBtn" class="btn btn-gold">Sozlamalarni qo'llash</button>
+            <span id="settingsToast" class="toast-inline hidden">Saqlandi va yangilandi!</span>
+          </div>
+        </div>
+
+        <div class="card danger-card">
+          <h2>🛡️ Maxfiylik va tozalash bo'limi</h2>
+          <p class="muted small">Qaytadan boshlash yoki bayramdan so'ng barcha shaxsiy bolalik rasmlarini bazadan butunlay o'chirish uchun shu tugmalardan foydalaning.</p>
+          <div class="btn-group" style="margin-top: 12px;">
+            <button id="resetLeaderboardBtn" class="btn btn-outline">Reyting va rekordni tozalash</button>
+            <button id="wipeAllBtn" class="btn btn-danger">🔥 Bayramdan keyingi tozalash (Barcha rasm va ma'lumotlarni o'chirish)</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3-BO'LIM: Reyting va nominatsiyalar -->
+      <section id="tab-leaderboard" class="tab-panel hidden">
+        <div id="adminAwardsGrid" class="awards-grid"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>🏆 Sinfdoshlar reytingi</h2>
+            <span class="muted small">Keraksiz ismlarni istalgan payt o'chirish mumkin</span>
+          </div>
+          <div class="table-wrap">
+            <table class="leaderboard-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Ism</th>
+                  <th>Eng yaxshi ball</th>
+                  <th>Eng yaxshi vaqt</th>
+                  <th>Urinish</th>
+                  <th>Amal</th>
+                </tr>
+              </thead>
+              <tbody id="adminLeaderboardBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>📊 Har bir savol bo'yicha topish foizi</h2>
+          <div id="photoStatsList" class="photo-stats-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
