@@ -131,6 +131,11 @@ body {
   border-radius: 50%;
   background: var(--green);
   box-shadow: 0 0 8px var(--green);
+  flex-shrink: 0;
+}
+.dot-warn {
+  background: var(--gold);
+  box-shadow: 0 0 8px var(--gold);
 }
 
 .icon-btn {
@@ -387,7 +392,8 @@ input:focus, select:focus { border-color: var(--gold); }
   align-items: center;
   gap: 14px;
 }
-.award-card img { width: 62px; height: 62px; border-radius: 12px; object-fit: cover; border: 1px solid var(--glass-border); }
+.award-card img { width: 62px; height: 62px; border-radius: 12px; object-fit: cover; border: 1px solid var(--glass-border); flex-shrink: 0; }
+.award-card .eyebrow { display: block; margin-bottom: 2px; }
 
 /* Tables */
 .table-wrap { overflow-x: auto; }
